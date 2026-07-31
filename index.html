@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل دخول الطالب - RoboPlanet</title>
+  <style>
+    :root {
+      --primary-color: #5D2C81;
+      --secondary-color: #F39200;
+      --bg-color: #F9FAFC;
+      --card-bg: #FFFFFF;
+      --text-color: #2D3142;
+      --border-color: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      direction: rtl;
+    }
+
+    /* هيدر الشعار والأكاديمية */
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .brand-logo {
+      max-width: 130px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin: 0;
+      text-align: center;
+    }
+
+    .brand-slogan {
+      font-size: 15px;
+      color: var(--secondary-color);
+      font-weight: 600;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* حاوية نموذج الدخول */
+    .login-card {
+      background: var(--card-bg);
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 30px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(93, 44, 129, 0.08);
+      border: 1px solid var(--border-color);
+      text-align: center; /* توسيط المحتوى الداخلي */
+    }
+
+    h1 {
+      font-size: 20px;
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 16px;
+      color: var(--secondary-color);
+      margin-top: 0;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    div {
+      font-weight: 600;
+      color: var(--text-color);
+      font-size: 14px;
+      margin-bottom: 6px;
+      text-align: center; /* توسيط عناوين الحقول والنصوص */
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+      text-align: center; /* توسيط النص الداخلي في المدخلات */
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--primary-color);
+    }
+
+    .pass-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .toggle-pass-btn {
+      background: #F1F5F9;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .toggle-pass-btn:hover {
+      background-color: #E2E8F0;
+    }
+
+    button.login-btn {
+      width: 100%;
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.2s;
+    }
+
+    button.login-btn:hover {
+      background-color: #4A2367;
+    }
+
+    #msg_txt {
+      color: #E74C3C;
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: bold;
+      display: inline-block;
+      text-align: center;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body onload="authenticate_page()">
+
+<center>
+  <div class="login-card">
+    <!-- الشعار والأكاديمية -->
+    <div class="brand-header">
+      <img src="logo.png" alt="RoboPlanet Logo" class="brand-logo">
+      <div class="brand-title">RoboPlanet</div>
+      <div class="brand-slogan">نبني جيلاً يبني</div>
+    </div>
+
+    <h1>welcome to our educational platform</h1>
+    <h2>login now</h2>
+    <br>
+
+    <div>whatsapp:</div>
+    <input type="text" id="phone_in" placeholder="010...">
+    <br><br>
+
+    <div>password:</div>
+    <div class="pass-wrapper">
+      <input type="password" id="pass_in" placeholder="******">
+      <button type="button" class="toggle-pass-btn" onclick="toggle_pass()" title="إظهار/إخفاء كلمة السر">👁️</button>
+    </div>
+    <br>
+
+    <button class="login-btn" onclick="chk_login()">login</button>
+    <br><br>
+
+    <div id="msg_txt"></div>
+    <div>for new registration contact whatsapp:</div>
+    <a href="https://wa.me/201016378901">01016378901</a>
+    <br><br>
+
+    <div>Visit facebook:</div>
+    <a href="https://www.facebook.com/profile.php?id=100067937653842">click here </a>
+  </div>
+</center>
+
+  <script>
+    var db_url = "https://teacher-9d4bd-default-rtdb.europe-west1.firebasedatabase.app/";
+    var firebase_api_key = "AIzaSyAi92l64IzFX8KOk07GHLX5KoEHamiJYyg";
+
+    var user_email = "signin@teacher.com";
+    var user_pass = "123teacher";
+
+    var current_id_token = null;
+
+    function toggle_pass() {
+      var passInput = document.getElementById("pass_in");
+      if (passInput.type === "password") {
+        passInput.type = "text";
+      } else {
+        passInput.type = "password";
+      }
+    }
+
+    function authenticate_page(callback) {
+      var auth_url = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebase_api_key;
+      fetch(auth_url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user_email,
+          password: user_pass,
+          returnSecureToken: true
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.idToken) {
+          current_id_token = data.idToken;
+          if (callback) callback();
+        } else {
+          console.error("Authentication Error:", data.error ? data.error.message : data);
+          document.getElementById("msg_txt").innerText = "خطأ في الاتصال بالسيرفر: " + (data.error ? data.error.message : "");
+        }
+      })
+      .catch(function(err) {
+        console.error("Network Auth Error:", err);
+      });
+    }
+
+    function clean_phone(p) {
+      return String(p).replace(/\D/g, "");
+    }
+
+    function chk_login() {
+      if (!current_id_token) {
+        authenticate_page(chk_login);
+        return;
+      }
+
+      var raw_phone = document.getElementById("phone_in").value;
+      var user_phone_digits = clean_phone(raw_phone);
+      var input_pass = document.getElementById("pass_in").value;
+      var msg_el = document.getElementById("msg_txt");
+
+      msg_el.innerText = "";
+      var url = db_url + "students.json?auth=" + current_id_token;
+
+      fetch(url)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (!data) {
+            msg_el.innerText = "رقم الواتس اب غير موجود";
+            return;
+          }
+
+          var found_key = null;
+          var found_student = null;
+
+          for (var key in data) {
+            var db_phone_digits = clean_phone(key);
+            if (db_phone_digits === user_phone_digits || 
+                db_phone_digits.endsWith(user_phone_digits) || 
+                user_phone_digits.endsWith(db_phone_digits)) {
+              found_key = key;
+              found_student = data[key];
+              break;
+            }
+          }
+
+          if (!found_student) {
+            msg_el.innerText = "رقم الواتس اب غير موجود";
+            return;
+          }
+
+          var user_name = (found_student.main && found_student.main.name) ? found_student.main.name : "";
+          var db_pass = (found_student.main && found_student.main.pass) ? String(found_student.main.pass) : "";
+
+          if (found_student.status === "disabled") {
+            msg_el.innerText = "عذراً يا " + user_name + "\nحسابك غير مفعل تواصل مع الواتس اب لمعرفة السبب";
+            return;
+          }
+
+          if (db_pass === input_pass) {
+            var cur_visits = (found_student.info && found_student.info.visits) ? found_student.info.visits : 0;
+            var now_iso = new Date().toISOString();
+
+            var update_info_url = db_url + "students/" + found_key + "/info.json?auth=" + current_id_token;
+            var updated_info = {
+              date: (found_student.info && found_student.info.date) ? found_student.info.date : now_iso.split('T')[0],
+              hrs: (found_student.info && found_student.info.hrs) ? found_student.info.hrs : 0,
+              last: now_iso,
+              visits: cur_visits + 1
+            };
+
+            var update_active_url = db_url + "students/" + found_key + "/nowActive.json?auth=" + current_id_token;
+
+            fetch(update_info_url, { method: "PUT", body: JSON.stringify(updated_info) })
+              .then(function() {
+                return fetch(update_active_url, { method: "PUT", body: JSON.stringify(1) });
+              })
+              .then(function() {
+                localStorage.setItem("session_phone", found_key);
+                localStorage.setItem("session_pass", input_pass);
+                localStorage.setItem("session_time", Date.now());
+
+                window.location.href = "content autofill statistics.html";
+              });
+
+          } else {
+            msg_el.innerText = "أهلاً يا " + user_name + "\nكلمة السر خطأ برجاء التأكد منها (لاحظ الحروف small)";
+          }
+        });
+    }
+  </script>
+</body>
+</html>

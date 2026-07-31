@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>المحتوى التعليمي - RoboPlanet</title>
+  <style>
+    :root {
+      --primary-color: #5D2C81;
+      --secondary-color: #F39200;
+      --bg-color: #F9FAFC;
+      --card-bg: #FFFFFF;
+      --text-color: #2D3142;
+      --border-color: #E2E8F0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+
+    /* هيدر الصفحة المدمج */
+    .top-bar {
+      position: relative;
+      background-color: var(--card-bg);
+      border-bottom: 2px solid var(--border-color);
+      padding: 12px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      flex-wrap: nowrap;
+      gap: 15px;
+    }
+
+    /* 1. قسم اللوجو */
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .brand-logo-small {
+      height: 60px;
+      width: auto;
+    }
+
+    .brand-text-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title-sm {
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--primary-color);
+      line-height: 1.1;
+    }
+
+    .brand-slogan-sm {
+      font-size: 13px;
+      color: var(--secondary-color);
+      font-weight: bold;
+    }
+
+    /* زر التحكم بالصوت */
+    .sound-toggle-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+      transition: all 0.2s;
+    }
+    .sound-toggle-btn:hover {
+      background: #E2E8F0;
+    }
+
+    /* 2. قسم الترحيب بالطالب */
+    .user-welcome-header {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 1;
+      width: max-content;
+    }
+
+    .user-welcome-header h1 {
+      color: var(--primary-color);
+      font-size: 22px;
+      margin: 0;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    /* 3. قسم الدعم الفني */
+    .support-inline-box {
+      z-index: 2;
+      flex: 0 0 auto;
+      width: fit-content;
+      background-color: #F8F5FA;
+      border: 1.5px dashed var(--primary-color);
+      border-radius: 8px;
+      padding: 6px 12px;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text-color);
+      direction: rtl;
+    }
+
+    .support-inline-box a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: bold;
+      direction: ltr;
+      display: inline-block;
+      margin: 0 2px;
+      font-size: 15px;
+    }
+
+    .support-inline-box a:hover {
+      text-decoration: underline;
+    }
+
+    .support-subtext-sm {
+      font-size: 12px;
+      color: #555555;
+      margin-top: 2px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    #app_box {
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .info-label { font-weight: bold; color: var(--primary-color); }
+
+    .course-title {
+      background: var(--primary-color);
+      color: white;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+    .course-title:hover { background: #4A2367; }
+
+    .units-box {
+      margin-right: 15px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .unit-title {
+      background: #F1F5F9;
+      color: var(--text-color);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+      border-right: 5px solid var(--secondary-color);
+      transition: background 0.2s;
+    }
+    .unit-title:hover { background: #E2E8F0; }
+
+    .lessons-box {
+      margin-right: 20px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .lesson-item {
+      background: #FFFFFF;
+      color: var(--text-color);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 5px;
+      border: 1px solid var(--border-color);
+      transition: all 0.2s;
+    }
+    .lesson-item:hover {
+      background: var(--secondary-color);
+      color: white;
+      border-color: var(--secondary-color);
+    }
+
+    .content-display-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px;
+      margin-top: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .media-container { 
+      margin: 15px 0; 
+      width: 100%;
+    }
+    .media-container iframe { 
+      width: 100%; 
+      border: 1px solid var(--border-color); 
+      border-radius: 8px; 
+    }
+
+    .external-link {
+      display: inline-block;
+      background-color: var(--secondary-color);
+      color: white;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .external-link:hover {
+      background-color: #D98200;
+    }
+
+    button.logout-btn {
+      background-color: #E74C3C;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: block;
+      margin: 25px auto;
+      transition: background 0.2s;
+    }
+    button.logout-btn:hover {
+      background-color: #C0392B;
+    }
+  </style>
+</head>
+<body onload="init_content_page()">
+
+  <!-- هيدر الصفحة المدمج -->
+  <div class="top-bar">
+    <div class="brand-container">
+      <img src="logo.png" alt="RoboPlanet Logo" class="brand-logo-small">
+      <div class="brand-text-box">
+        <span class="brand-title-sm">RoboPlanet</span>
+        <span class="brand-slogan-sm">نبني جيلاً يبني</span>
+      </div>
+      <button class="sound-toggle-btn" id="sound_btn" onclick="toggle_sound()" title="تشغيل/إيقاف المؤثرات الصوتية">🔊</button>
+    </div>
+
+    <!-- الترحيب في المنتصف تماماً -->
+    <div class="user-welcome-header" id="header_welcome_box"></div>
+
+    <!-- صندوق الدعم الفني -->
+    <div class="support-inline-box">
+      <div>لو عندك سؤال كلمنا واتس اب: <a href="https://wa.me/201016378901" target="_blank">01016378901</a></div>
+      <div class="support-subtext-sm">⚠️ يرجى إرفاق صورة واضحة للمشكلة مع سؤالك</div>
+    </div>
+  </div>
+
+  <div id="app_box">
+    <h2 style="text-align: center; color: var(--primary-color);">جاري التحقق من الصلاحيات...</h2>
+  </div>
+
+  <script>
+    /* ----- محرك المؤثرات الصوتية البرمجية (Web Audio API) ----- */
+    var audioCtx = null;
+    var sound_enabled = true;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggle_sound() {
+      sound_enabled = !sound_enabled;
+      var btn = document.getElementById("sound_btn");
+      if (btn) {
+        btn.innerText = sound_enabled ? "🔊" : "🔇";
+      }
+    }
+
+    // صوت تقليب الورقة (عند فتح الكورس أو الوحدة)
+    function play_paper_sound() {
+      if (!sound_enabled) return;
+      try {
+        var ctx = getAudioContext();
+        var bufferSize = ctx.sampleRate * 0.12; // 120ms
+        var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        var noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(800, ctx.currentTime);
+        filter.Q.setValueAtTime(1.2, ctx.currentTime);
+
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start();
+      } catch(e) {}
+    }
+
+    // صوت حركة القلم الخفيفة (عند الـ Hover أو اختيار الدرس)
+    function play_pen_sound() {
+      if (!sound_enabled) return;
+      try {
+        var ctx = getAudioContext();
+        var bufferSize = ctx.sampleRate * 0.04; // 40ms صوت سريع جداً
+        var buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        var noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(2500, ctx.currentTime);
+
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.03, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start();
+      } catch(e) {}
+    }
+
+    /* ----- باقي الأكواد والمنطق بدون أي تغيير ----- */
+    var db_url = "https://teacher-9d4bd-default-rtdb.europe-west1.firebasedatabase.app/";
+    var firebase_api_key = "AIzaSyAi92l64IzFX8KOk07GHLX5KoEHamiJYyg";
+
+    var user_email = "student@teacher.com";
+    var user_pass = "123teacher";
+
+    var current_id_token = null;
+    var global_student_courses = {};
+
+    var active_c_id = null;
+    var active_u_id = null;
+    var active_l_id = null;
+
+    function init_content_page() {
+      authenticate_page(verify_access);
+    }
+
+    function authenticate_page(callback) {
+      var auth_url = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebase_api_key;
+      fetch(auth_url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user_email,
+          password: user_pass,
+          returnSecureToken: true
+        })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.idToken) {
+          current_id_token = data.idToken;
+          if (callback) callback();
+        } else {
+          console.error("Authentication failed:", data);
+        }
+      });
+    }
+
+    function format_media_url(url) {
+      if (!url) return "";
+      var link = String(url).trim();
+
+      if (link.includes("youtube.com") || link.includes("youtu.be")) {
+        var video_id = "";
+        if (link.includes("v=")) {
+          video_id = link.split("v=")[1].split("&")[0];
+        } else if (link.includes("youtu.be/")) {
+          video_id = link.split("youtu.be/")[1].split("?")[0];
+        } else if (link.includes("embed/")) {
+          return link;
+        }
+        if (video_id) {
+          return "https://www.youtube.com/embed/" + video_id;
+        }
+      }
+
+      if (link.includes("drive.google.com")) {
+        var match = link.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          return "https://drive.google.com/file/d/" + match[1] + "/preview";
+        }
+      }
+
+      if (link.includes("facebook.com")) {
+        return "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(link) + "&show_text=false";
+      }
+
+      return link;
+    }
+
+    function logout() {
+      var s_phone = localStorage.getItem("session_phone");
+      if (s_phone && current_id_token) {
+        var update_active_url = db_url + "students/" + s_phone + "/nowActive.json?auth=" + current_id_token;
+        fetch(update_active_url, { method: "PUT", body: JSON.stringify(0) })
+          .then(function() { clear_local_and_redirect(); });
+      } else {
+        clear_local_and_redirect();
+      }
+    }
+
+    function clear_local_and_redirect() {
+      localStorage.removeItem("session_phone");
+      localStorage.removeItem("session_pass");
+      localStorage.removeItem("session_time");
+      window.location.href = "index.html";
+    }
+
+    function start_hrs_tracker(phone) {
+      var interval_time = 12 * 60 * 1000;
+      setInterval(function() {
+        if (!current_id_token) return;
+        var hrs_url = db_url + "students/" + phone + "/info/hrs.json?auth=" + current_id_token;
+        fetch(hrs_url)
+          .then(function(res) { return res.json(); })
+          .then(function(cur_hrs) {
+            var val = cur_hrs !== null ? Number(cur_hrs) : 0;
+            var updated_val = Number((val + 0.2).toFixed(2));
+            fetch(hrs_url, { method: "PUT", body: JSON.stringify(updated_val) });
+          })
+          .catch(function(err) { console.log(err); });
+      }, interval_time);
+    }
+
+    function track_statistics() {
+      var interval_time = 12 * 60 * 1000;
+      setInterval(function() {
+        if (!current_id_token) return;
+
+        if (active_c_id) {
+          var c_stat_url = db_url + "courses/" + active_c_id + "/statistics.json?auth=" + current_id_token;
+          fetch(c_stat_url, {
+            method: "PATCH",
+            body: JSON.stringify({
+              "course_hrs": { ".sv": { "increment": 0.2 } }
+            })
+          }).catch(function(err) { console.log(err); });
+        }
+
+        if (active_c_id && active_u_id && active_l_id) {
+          var l_stat_url = db_url + "courses/" + active_c_id + "/units/" + active_u_id + "/lessons/" + active_l_id + "/statistics.json?auth=" + current_id_token;
+          fetch(l_stat_url, {
+            method: "PATCH",
+            body: JSON.stringify({
+              "lesson_hrs": { ".sv": { "increment": 0.2 } }
+            })
+          }).catch(function(err) { console.log(err); });
+        }
+      }, interval_time);
+    }
+
+    function verify_access() {
+      var s_phone = localStorage.getItem("session_phone");
+      var s_pass = localStorage.getItem("session_pass");
+      var s_time = localStorage.getItem("session_time");
+
+      if (!s_phone || !s_pass || !s_time) {
+        logout();
+        return;
+      }
+
+      var max_duration = 12 * 60 * 60 * 1000;
+      if (Date.now() - parseInt(s_time) > max_duration) {
+        logout();
+        return;
+      }
+
+      var student_url = db_url + "students/" + s_phone + ".json?auth=" + current_id_token;
+      fetch(student_url)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data && 
+              data.status !== "disabled" && 
+              data.nowActive === 1 && 
+              data.main && 
+              String(data.main.pass) === s_pass) {
+
+            var user_name = data.main.name || "الطالب";
+            var user_paid = data.paid || {};
+
+            var courses_url = db_url + "courses.json?auth=" + current_id_token;
+            fetch(courses_url)
+              .then(function(res) { return res.json(); })
+              .then(function(all_courses) {
+                global_student_courses = {};
+                if (all_courses) {
+                  for (var c_id in all_courses) {
+                    if (user_paid[c_id] === true) {
+                      global_student_courses[c_id] = all_courses[c_id];
+                    }
+                  }
+                }
+
+                render_page_interface(user_name, s_phone);
+                start_hrs_tracker(s_phone);
+                track_statistics();
+              });
+          } else {
+            logout();
+          }
+        })
+        .catch(function() {
+          logout();
+        });
+    }
+
+    function render_page_interface(user_name, s_phone) {
+      var headerBox = document.getElementById("header_welcome_box");
+      if (headerBox) {
+        headerBox.innerHTML = "<h1>أهلاً بك يا " + user_name + "</h1>";
+      }
+
+      var container = document.getElementById("app_box");
+      
+      container.innerHTML = 
+        "<div class='card'>" +
+          "<p><span class='info-label'>اسم الطالب:</span> " + user_name + " | <span class='info-label'>رقم الواتساب:</span> " + s_phone + "</p>" +
+        "</div>" +
+        "<div class='card'>" +
+          "<h2>الكورسات المشترك فيها:</h2>" +
+          "<div id='courses_tree_box'></div>" +
+        "</div>" +
+        "<button class='logout-btn' onclick='logout()'>تسجيل الخروج</button>";
+
+      build_tree();
+    }
+
+    function build_tree() {
+      var box = document.getElementById("courses_tree_box");
+      box.innerHTML = "";
+
+      var keys = Object.keys(global_student_courses);
+      if (keys.length === 0) {
+        box.innerHTML = "<p style='color:red;'>لا توجد كورسات مفعلة لحسابك حالياً.</p>";
+        return;
+      }
+
+      keys.forEach(function(c_id) {
+        var course = global_student_courses[c_id];
+        var course_wrapper = document.createElement("div");
+
+        var c_btn = document.createElement("div");
+        c_btn.className = "course-title";
+        c_btn.innerText = "📘 " + (course.title || c_id);
+        c_btn.onmouseenter = function() { play_pen_sound(); };
+        c_btn.onclick = function() { 
+          play_paper_sound();
+          active_c_id = c_id;
+          active_u_id = null;
+          active_l_id = null;
+          toggle_element("units_box_" + c_id);
+          toggle_element("display_box_" + c_id);
+          render_content("display_box_" + c_id, "المحتوى العام للكورس", course.content);
+        };
+
+        var units_box = document.createElement("div");
+        units_box.className = "units-box";
+        units_box.id = "units_box_" + c_id;
+
+        if (course.units) {
+          for (var u_id in course.units) {
+            (function(u_key) {
+              var unit = course.units[u_key];
+
+              var u_btn = document.createElement("div");
+              u_btn.className = "unit-title";
+              u_btn.innerText = "📂 " + (unit.title || u_key);
+              u_btn.onmouseenter = function() { play_pen_sound(); };
+              u_btn.onclick = function() { 
+                play_paper_sound();
+                toggle_element("lessons_box_" + c_id + "_" + u_key); 
+              };
+
+              var lessons_box = document.createElement("div");
+              lessons_box.className = "lessons-box";
+              lessons_box.id = "lessons_box_" + c_id + "_" + u_key;
+
+              if (unit.lessons) {
+                for (var l_id in unit.lessons) {
+                  (function(l_key) {
+                    var lesson = unit.lessons[l_key];
+                    var l_btn = document.createElement("div");
+                    l_btn.className = "lesson-item";
+                    l_btn.innerText = "📄 " + (lesson.title || l_key);
+                    l_btn.onmouseenter = function() { play_pen_sound(); };
+                    l_btn.onclick = function() { 
+                      play_pen_sound();
+                      active_c_id = c_id;
+                      active_u_id = u_key;
+                      active_l_id = l_key;
+                      render_content("display_box_" + c_id, "محتوى الدرس: " + lesson.title, lesson.content);
+                    };
+                    lessons_box.appendChild(l_btn);
+                  })(l_id);
+                }
+              }
+
+              units_box.appendChild(u_btn);
+              units_box.appendChild(lessons_box);
+            })(u_id);
+          }
+        }
+
+        var display_box = document.createElement("div");
+        display_box.className = "content-display-box";
+        display_box.id = "display_box_" + c_id;
+        display_box.style.display = "none";
+
+        course_wrapper.appendChild(c_btn);
+        course_wrapper.appendChild(units_box);
+        course_wrapper.appendChild(display_box);
+
+        box.appendChild(course_wrapper);
+      });
+    }
+
+    function toggle_element(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.display = (el.style.display === "block") ? "none" : "block";
+      }
+    }
+
+    function render_content(box_id, title, content_obj) {
+      var box = document.getElementById(box_id);
+      if (!box) return;
+
+      box.style.display = "block";
+      box.innerHTML = "<h3>" + title + "</h3>";
+
+      if (!content_obj) {
+        box.innerHTML += "<p style='color:#7f8c8d;'>لا يوجد محتوى مضاف بعد.</p>";
+        return;
+      }
+
+      if (content_obj.paragraphs) {
+        for (var pk in content_obj.paragraphs) {
+          if (content_obj.paragraphs[pk]) {
+            box.innerHTML += "<p>" + content_obj.paragraphs[pk] + "</p>";
+          }
+        }
+      }
+
+      if (content_obj.media_links) {
+        for (var vk in content_obj.media_links) {
+          var raw_media = content_obj.media_links[vk];
+          if (raw_media) {
+            var str_media = String(raw_media).trim();
+
+            if (str_media.toLowerCase().includes("<iframe")) {
+              box.innerHTML += "<div class='media-container'>" + str_media + "</div>";
+            } else {
+              var clean_v_url = format_media_url(str_media);
+              box.innerHTML += 
+                "<div class='media-container'>" +
+                  "<iframe src='" + clean_v_url + "' height='360' allowfullscreen></iframe>" +
+                "</div>";
+            }
+          }
+        }
+      }
+
+      if (content_obj.pdf) {
+        var str_pdf = String(content_obj.pdf).trim();
+        if (str_pdf.toLowerCase().includes("<iframe")) {
+          box.innerHTML += "<div class='media-container'>" + str_pdf + "</div>";
+        } else {
+          var clean_pdf_url = format_media_url(str_pdf);
+          box.innerHTML += 
+            "<div class='media-container'>" +
+              "<iframe src='" + clean_pdf_url + "' height='500' allow='autoplay'></iframe>" +
+            "</div>";
+        }
+      }
+
+      if (content_obj.hyper_links) {
+        for (var hk in content_obj.hyper_links) {
+          var hl = content_obj.hyper_links[hk];
+          if (hl && hl.link) {
+            box.innerHTML += "<a href='" + hl.link + "' target='_blank' class='external-link'>" + (hl.description || hl.link) + "</a> ";
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
