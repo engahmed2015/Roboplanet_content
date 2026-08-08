@@ -180,7 +180,6 @@
     <br>
 
     <div>whatsapp:</div>
-    <!-- ضبط الاتجاه بصرياً من اليسار لليمين -->
     <input type="text" id="phone_in" placeholder="010..." style="direction: ltr; text-align: center;">
     <br><br>
 
@@ -248,19 +247,16 @@
       });
     }
 
-    // 1. حذف أية مسافات ورموز خفية
     function clean_phone_input(p) {
       if (!p) return "";
       return String(p).replace(/[\u200e\u200f\u202a-\u202e\s\-\(\)]/g, "").trim();
     }
 
-    // بناء قائمة الاحتمالات الذكية
     function build_phone_variants(raw_phone) {
       var cleaned = clean_phone_input(raw_phone);
       var digitsOnly = cleaned.replace(/\D/g, "");
       var variants = [];
 
-      // إذا كان الرقم محلياً مكوناً من 11 رقماً (مثل 010...)
       if (digitsOnly.length === 11) {
         variants.push(digitsOnly);
         if (digitsOnly.startsWith("01")) {
@@ -268,22 +264,18 @@
           variants.push("20" + digitsOnly.substring(1));
         }
       } 
-      // إذا كان يحتوي على مفتاح دولي مصري (2010... أو 002010...)
       else if (digitsOnly.length >= 12) {
-        // حالة 201... (12 رقماً)
         if (digitsOnly.startsWith("201") && digitsOnly.length === 12) {
           var localNum = "0" + digitsOnly.substring(2);
-          variants.push(localNum);              // تجربة الرقم المحلي 11 رقماً أولاً
-          variants.push("00" + digitsOnly);      // ثم 00201...
-          variants.push(digitsOnly);            // ثم 201...
+          variants.push(localNum);
+          variants.push("00" + digitsOnly);
+          variants.push(digitsOnly);
         }
-        // حالة 00201... (13 رقماً)
         else if (digitsOnly.startsWith("00201") && digitsOnly.length === 13) {
           var localNum = "0" + digitsOnly.substring(4);
-          variants.push(localNum);              // تجربة الرقم المحلي 11 رقماً أولاً
-          variants.push(digitsOnly);            // ثم 00201...
+          variants.push(localNum);
+          variants.push(digitsOnly);
         }
-        // باقي الدول الخارجية
         else {
           if (!digitsOnly.startsWith("00")) {
             variants.push("00" + digitsOnly);
@@ -310,7 +302,6 @@
       var cleaned = clean_phone_input(raw_phone);
       var digitsOnly = cleaned.replace(/\D/g, "");
 
-      // التنبيه إذا كان أقل من 11 رقماً
       if (digitsOnly.length < 11) {
         msg_el.innerText = "برجاء التأكد من إدخال 11 رقم على الأقل";
         return;
@@ -319,7 +310,6 @@
       var variants = build_phone_variants(raw_phone);
       msg_el.innerText = "جاري التحقق...";
 
-      // الاستعلام المباشر عن عقدة الطالب المحتملة فقط
       function try_fetch_variant(index) {
         if (index >= variants.length) {
           msg_el.innerText = "رقم الواتس اب غير موجود";
@@ -351,14 +341,17 @@
 
     function process_student_login(found_key, found_student, input_pass, msg_el) {
       var user_name = (found_student.main && found_student.main.name) ? found_student.main.name : "";
-      var db_pass = (found_student.main && found_student.main.pass) ? String(found_student.main.pass) : "";
+      
+      // تنظيف كلمة السر من أية مسافات زائفة لضمان تطابق المقارنة
+      var db_pass = (found_student.main && found_student.main.pass !== undefined) ? String(found_student.main.pass).trim() : "";
+      var clean_input_pass = String(input_pass).trim();
 
       if (found_student.status === "disabled") {
         msg_el.innerText = "عذراً يا " + user_name + "\nحسابك غير مفعل تواصل مع الواتس اب لمعرفة السبب";
         return;
       }
 
-      if (db_pass === input_pass) {
+      if (db_pass === clean_input_pass) {
         var cur_visits = (found_student.info && found_student.info.visits) ? found_student.info.visits : 0;
         var now_iso = new Date().toISOString();
 
@@ -378,7 +371,7 @@
           })
           .then(function() {
             localStorage.setItem("session_phone", found_key);
-            localStorage.setItem("session_pass", input_pass);
+            localStorage.setItem("session_pass", clean_input_pass);
             localStorage.setItem("session_time", Date.now());
 
             window.location.href = "content autofill statistics.html";
