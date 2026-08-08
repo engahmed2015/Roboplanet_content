@@ -22,7 +22,6 @@
       direction: rtl;
     }
 
-    /* هيدر الشعار والأكاديمية */
     .brand-header {
       display: flex;
       flex-direction: column;
@@ -54,7 +53,6 @@
       text-align: center;
     }
 
-    /* حاوية نموذج الدخول */
     .login-card {
       background: var(--card-bg);
       max-width: 420px;
@@ -63,7 +61,7 @@
       border-radius: 12px;
       box-shadow: 0 4px 15px rgba(93, 44, 129, 0.08);
       border: 1px solid var(--border-color);
-      text-align: center; /* توسيط المحتوى الداخلي */
+      text-align: center;
     }
 
     h1 {
@@ -87,7 +85,7 @@
       color: var(--text-color);
       font-size: 14px;
       margin-bottom: 6px;
-      text-align: center; /* توسيط عناوين الحقول والنصوص */
+      text-align: center;
     }
 
     input[type="text"], input[type="password"] {
@@ -98,7 +96,7 @@
       border-radius: 6px;
       font-size: 14px;
       outline: none;
-      text-align: center; /* توسيط النص الداخلي في المدخلات */
+      text-align: center;
       transition: border-color 0.2s;
     }
 
@@ -171,7 +169,6 @@
 
 <center>
   <div class="login-card">
-    <!-- الشعار والأكاديمية -->
     <div class="brand-header">
       <img src="logo.png" alt="RoboPlanet Logo" class="brand-logo">
       <div class="brand-title">RoboPlanet</div>
@@ -183,7 +180,8 @@
     <br>
 
     <div>whatsapp:</div>
-    <input type="text" id="phone_in" placeholder="010...">
+    <!-- ضبط الاتجاه بصرياً من اليسار لليمين -->
+    <input type="text" id="phone_in" placeholder="010..." style="direction: ltr; text-align: center;">
     <br><br>
 
     <div>password:</div>
@@ -250,8 +248,53 @@
       });
     }
 
-    function clean_phone(p) {
-      return String(p).replace(/\D/g, "");
+    // 1. حذف أية مسافات ورموز خفية
+    function clean_phone_input(p) {
+      if (!p) return "";
+      return String(p).replace(/[\u200e\u200f\u202a-\u202e\s\-\(\)]/g, "").trim();
+    }
+
+    // بناء قائمة الاحتمالات الذكية
+    function build_phone_variants(raw_phone) {
+      var cleaned = clean_phone_input(raw_phone);
+      var digitsOnly = cleaned.replace(/\D/g, "");
+      var variants = [];
+
+      // إذا كان الرقم محلياً مكوناً من 11 رقماً (مثل 010...)
+      if (digitsOnly.length === 11) {
+        variants.push(digitsOnly);
+        if (digitsOnly.startsWith("01")) {
+          variants.push("002" + digitsOnly);
+          variants.push("20" + digitsOnly.substring(1));
+        }
+      } 
+      // إذا كان يحتوي على مفتاح دولي مصري (2010... أو 002010...)
+      else if (digitsOnly.length >= 12) {
+        // حالة 201... (12 رقماً)
+        if (digitsOnly.startsWith("201") && digitsOnly.length === 12) {
+          var localNum = "0" + digitsOnly.substring(2);
+          variants.push(localNum);              // تجربة الرقم المحلي 11 رقماً أولاً
+          variants.push("00" + digitsOnly);      // ثم 00201...
+          variants.push(digitsOnly);            // ثم 201...
+        }
+        // حالة 00201... (13 رقماً)
+        else if (digitsOnly.startsWith("00201") && digitsOnly.length === 13) {
+          var localNum = "0" + digitsOnly.substring(4);
+          variants.push(localNum);              // تجربة الرقم المحلي 11 رقماً أولاً
+          variants.push(digitsOnly);            // ثم 00201...
+        }
+        // باقي الدول الخارجية
+        else {
+          if (!digitsOnly.startsWith("00")) {
+            variants.push("00" + digitsOnly);
+            variants.push(digitsOnly);
+          } else {
+            variants.push(digitsOnly);
+          }
+        }
+      }
+
+      return Array.from(new Set(variants));
     }
 
     function chk_login() {
@@ -261,78 +304,89 @@
       }
 
       var raw_phone = document.getElementById("phone_in").value;
-      var user_phone_digits = clean_phone(raw_phone);
       var input_pass = document.getElementById("pass_in").value;
       var msg_el = document.getElementById("msg_txt");
 
-      msg_el.innerText = "";
-      var url = db_url + "students.json?auth=" + current_id_token;
+      var cleaned = clean_phone_input(raw_phone);
+      var digitsOnly = cleaned.replace(/\D/g, "");
 
-      fetch(url)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          if (!data) {
-            msg_el.innerText = "رقم الواتس اب غير موجود";
-            return;
-          }
+      // التنبيه إذا كان أقل من 11 رقماً
+      if (digitsOnly.length < 11) {
+        msg_el.innerText = "برجاء التأكد من إدخال 11 رقم على الأقل";
+        return;
+      }
 
-          var found_key = null;
-          var found_student = null;
+      var variants = build_phone_variants(raw_phone);
+      msg_el.innerText = "جاري التحقق...";
 
-          for (var key in data) {
-            var db_phone_digits = clean_phone(key);
-            if (db_phone_digits === user_phone_digits || 
-                db_phone_digits.endsWith(user_phone_digits) || 
-                user_phone_digits.endsWith(db_phone_digits)) {
-              found_key = key;
-              found_student = data[key];
-              break;
+      // الاستعلام المباشر عن عقدة الطالب المحتملة فقط
+      function try_fetch_variant(index) {
+        if (index >= variants.length) {
+          msg_el.innerText = "رقم الواتس اب غير موجود";
+          return;
+        }
+
+        var phone_key = variants[index];
+        var url = db_url + "students/" + encodeURIComponent(phone_key) + ".json?auth=" + current_id_token;
+
+        fetch(url)
+          .then(function(res) {
+            if (!res.ok) return null;
+            return res.json();
+          })
+          .then(function(found_student) {
+            if (found_student) {
+              process_student_login(phone_key, found_student, input_pass, msg_el);
+            } else {
+              try_fetch_variant(index + 1);
             }
-          }
+          })
+          .catch(function() {
+            try_fetch_variant(index + 1);
+          });
+      }
 
-          if (!found_student) {
-            msg_el.innerText = "رقم الواتس اب غير موجود";
-            return;
-          }
+      try_fetch_variant(0);
+    }
 
-          var user_name = (found_student.main && found_student.main.name) ? found_student.main.name : "";
-          var db_pass = (found_student.main && found_student.main.pass) ? String(found_student.main.pass) : "";
+    function process_student_login(found_key, found_student, input_pass, msg_el) {
+      var user_name = (found_student.main && found_student.main.name) ? found_student.main.name : "";
+      var db_pass = (found_student.main && found_student.main.pass) ? String(found_student.main.pass) : "";
 
-          if (found_student.status === "disabled") {
-            msg_el.innerText = "عذراً يا " + user_name + "\nحسابك غير مفعل تواصل مع الواتس اب لمعرفة السبب";
-            return;
-          }
+      if (found_student.status === "disabled") {
+        msg_el.innerText = "عذراً يا " + user_name + "\nحسابك غير مفعل تواصل مع الواتس اب لمعرفة السبب";
+        return;
+      }
 
-          if (db_pass === input_pass) {
-            var cur_visits = (found_student.info && found_student.info.visits) ? found_student.info.visits : 0;
-            var now_iso = new Date().toISOString();
+      if (db_pass === input_pass) {
+        var cur_visits = (found_student.info && found_student.info.visits) ? found_student.info.visits : 0;
+        var now_iso = new Date().toISOString();
 
-            var update_info_url = db_url + "students/" + found_key + "/info.json?auth=" + current_id_token;
-            var updated_info = {
-              date: (found_student.info && found_student.info.date) ? found_student.info.date : now_iso.split('T')[0],
-              hrs: (found_student.info && found_student.info.hrs) ? found_student.info.hrs : 0,
-              last: now_iso,
-              visits: cur_visits + 1
-            };
+        var update_info_url = db_url + "students/" + encodeURIComponent(found_key) + "/info.json?auth=" + current_id_token;
+        var updated_info = {
+          date: (found_student.info && found_student.info.date) ? found_student.info.date : now_iso.split('T')[0],
+          hrs: (found_student.info && found_student.info.hrs) ? found_student.info.hrs : 0,
+          last: now_iso,
+          visits: cur_visits + 1
+        };
 
-            var update_active_url = db_url + "students/" + found_key + "/nowActive.json?auth=" + current_id_token;
+        var update_active_url = db_url + "students/" + encodeURIComponent(found_key) + "/nowActive.json?auth=" + current_id_token;
 
-            fetch(update_info_url, { method: "PUT", body: JSON.stringify(updated_info) })
-              .then(function() {
-                return fetch(update_active_url, { method: "PUT", body: JSON.stringify(1) });
-              })
-              .then(function() {
-                localStorage.setItem("session_phone", found_key);
-                localStorage.setItem("session_pass", input_pass);
-                localStorage.setItem("session_time", Date.now());
+        fetch(update_info_url, { method: "PUT", body: JSON.stringify(updated_info) })
+          .then(function() {
+            return fetch(update_active_url, { method: "PUT", body: JSON.stringify(1) });
+          })
+          .then(function() {
+            localStorage.setItem("session_phone", found_key);
+            localStorage.setItem("session_pass", input_pass);
+            localStorage.setItem("session_time", Date.now());
 
-                window.location.href = "content autofill statistics.html";
-              });
+            window.location.href = "content autofill statistics.html";
+          });
 
-          } else {
-            msg_el.innerText = "أهلاً يا " + user_name + "\nكلمة السر خطأ برجاء التأكد منها (لاحظ الحروف small)";
-          }
-        });
+      } else {
+        msg_el.innerText = "أهلاً يا " + user_name + "\nكلمة السر خطأ برجاء التأكد منها (لاحظ الحروف small)";
+      }
     }
   </script>
 </body>
